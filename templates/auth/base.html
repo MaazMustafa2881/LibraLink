@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}LibraLink{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="brand-panel">
+
+            <a href="{{ url_for('home') }}" class="brand-logo">
+                <svg width="40" height="40" viewBox="0 0 48 48"
+                     fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M24 12C16 6 8 8 4 10V36C12 32 18 33 24 39C30 33 36 32 44 36V10C36 6 30 8 24 12Z"/>
+                    <path d="M24 12V39"/>
+                </svg>
+
+                LibraLink
+            </a>
+
+            <div class="brand-content">
+
+                <span class="brand-tag">
+                    YOUR DIGITAL LIBRARY
+                </span>
+
+                <h1>
+                    A world of knowledge,
+                    <em>within your reach.</em>
+                </h1>
+
+                <p>
+                    Discover new books, reserve your favourites
+                    and manage your university library experience
+                    from anywhere.
+                </p>
+
+                <div class="brand-features">
+                    <span>✓ Smart Book Reservations</span>
+                    <span>✓ Convenient Library Pickup</span>
+                    <span>✓ Personalized Library Dashboard</span>
+                </div>
+
+            </div>
+
+            <footer class="brand-footer">
+                Discover. Reserve. Read. Return.
+            </footer>
+
+        </section>
+
+
+        <section class="form-panel">
+
+            <div class="form-wrapper">
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endwith %}
+
+                {% block content %}
+                {% endblock %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

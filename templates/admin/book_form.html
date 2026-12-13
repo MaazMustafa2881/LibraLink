@@ -1,0 +1,287 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+{{ "Edit Book" if book else "Add Book" }} | LibraLink
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/reservation.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container section">
+
+    <div class="admin-heading">
+
+        <div>
+
+            <span class="eyebrow">INVENTORY MANAGEMENT</span>
+
+            <h1>{{ "Edit Book" if book else "Add New Book" }}</h1>
+
+            <p>Enter book information and inventory details.</p>
+
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}#books"
+           class="btn btn-outline">
+            Back to Admin
+        </a>
+
+    </div>
+
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          class="admin-card book-editor">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="editor-grid">
+
+            <div class="field">
+
+                <label>Book Title</label>
+
+                <input type="text"
+                       name="title"
+                       maxlength="250"
+                       value="{{ book.title if book else '' }}"
+                       required>
+
+            </div>
+
+            <div class="field">
+
+                <label>Author</label>
+
+                <input type="text"
+                       name="author"
+                       maxlength="200"
+                       value="{{ book.author if book else '' }}"
+                       required>
+
+            </div>
+
+            <div class="field">
+
+                <label>ISBN</label>
+
+                <input type="text"
+                       name="isbn"
+                       maxlength="30"
+                       value="{{ book.isbn or '' if book else '' }}">
+
+            </div>
+
+            <div class="field">
+
+                <label>Category</label>
+
+                <select name="category_id" required>
+
+                    {% for category in categories %}
+
+                    <option value="{{ category.id }}"
+                        {% if book and
+                              book.category_id == category.id %}
+                        selected
+                        {% endif %}>
+
+                        {{ category.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label>Edition</label>
+
+                <input type="text"
+                       name="edition"
+                       maxlength="50"
+                       value="{{ book.edition or '' if book else '' }}">
+
+            </div>
+
+            <div class="field">
+
+                <label>Publisher</label>
+
+                <input type="text"
+                       name="publisher"
+                       maxlength="150"
+                       value="{{ book.publisher or '' if book else '' }}">
+
+            </div>
+
+            <div class="field">
+
+                <label>Book Price (PKR)</label>
+
+                <input type="number"
+                       name="price"
+                       min="0"
+                       step="0.01"
+                       value="{{ book.price if book else 0 }}"
+                       required>
+
+            </div>
+
+            <div class="field">
+
+                <label>Replacement Cost (PKR)</label>
+
+                <input type="number"
+                       name="replacement_cost"
+                       min="0"
+                       step="0.01"
+                       value="{{ book.replacement_cost if book else 0 }}"
+                       required>
+
+            </div>
+
+            <div class="field">
+
+                <label>Shelf Location</label>
+
+                <input type="text"
+                       name="shelf_location"
+                       maxlength="50"
+                       value="{{ book.shelf_location or '' if book else '' }}">
+
+            </div>
+
+            <div class="field">
+
+                <label>
+                    {{ "Additional Copies" if book
+                       else "Number of Copies" }}
+                </label>
+
+                <input type="number"
+                       name="copies"
+                       min="{{ 0 if book else 1 }}"
+                       max="100"
+                       value="{{ 0 if book else 3 }}"
+                       required>
+
+                {% if book %}
+                <small>Existing copies: {{ book.total_copies }}</small>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <div class="field">
+
+            <label>Book Description</label>
+
+            <textarea name="description"
+                      rows="5">{{ book.description or '' if book else '' }}</textarea>
+
+        </div>
+
+
+        <div class="field">
+
+            <label>Book Cover Image</label>
+
+            <div class="upload-box">
+
+                <img id="coverPreview"
+                     {% if book %}
+                     src="{{ url_for('static',
+                          filename='images/books/' ~ book.image) }}"
+                     {% else %}
+                     style="display:none"
+                     {% endif %}
+                     alt="Book cover preview">
+
+                <input type="file"
+                       name="cover"
+                       id="coverInput"
+                       accept="image/png,image/jpeg,image/webp">
+
+                <p>JPG, PNG or WEBP — Maximum 5 MB.</p>
+
+            </div>
+
+        </div>
+
+
+        <label class="featured-option">
+
+            <input type="checkbox"
+                   name="featured"
+                   {% if book and book.featured %}checked{% endif %}>
+
+            Show this book on the homepage
+
+        </label>
+
+
+        <div class="editor-actions">
+
+            <button class="btn btn-primary">
+                Save Book
+            </button>
+
+            <a href="{{ url_for('admin.dashboard') }}#books"
+               class="btn btn-outline">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+const coverInput = document.getElementById("coverInput");
+const coverPreview = document.getElementById("coverPreview");
+
+let previewUrl;
+
+coverInput.addEventListener("change", function () {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+    }
+
+    previewUrl = URL.createObjectURL(file);
+
+    coverPreview.src = previewUrl;
+    coverPreview.style.display = "block";
+
+});
+
+</script>
+
+{% endblock %}

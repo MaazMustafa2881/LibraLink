@@ -1,0 +1,111 @@
+
+{% extends "base.html" %}
+
+{% block title %}Pickup Pass | LibraLink{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/advanced.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="container section">
+
+    <div class="pickup-ticket">
+
+        <div class="ticket-header">
+
+            <span>LIBRALINK UNIVERSITY LIBRARY</span>
+
+            <h1>Book Pickup Pass</h1>
+
+            <p>Approved Reservation</p>
+
+        </div>
+
+        <div class="ticket-body">
+
+            <img class="qr-image"
+                 src="{{ qr_image }}"
+                 alt="Reservation QR code">
+
+            <h3>{{ reservation.reservation_code }}</h3>
+
+            <p class="muted">
+                Show this code at the library counter.
+            </p>
+
+            <div class="ticket-details">
+
+                <div>
+                    <span>Student</span>
+                    <strong>{{ reservation.user.full_name }}</strong>
+                </div>
+
+                <div>
+                    <span>Student ID</span>
+                    <strong>{{ reservation.user.student_id }}</strong>
+                </div>
+
+                <div>
+                    <span>Book</span>
+                    <strong>
+                        {{ reservation.book_copy.book.title }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Pickup Date</span>
+                    <strong>
+                        {{ reservation.start_date.strftime('%d %B %Y') }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Pickup Time</span>
+                    <strong>{{ reservation.pickup_slot }}</strong>
+                </div>
+
+                <div>
+                    <span>Return Date</span>
+                    <strong>
+                        {{ reservation.end_date.strftime('%d %B %Y') }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Physical Copy</span>
+                    <strong>
+                        {{ reservation.book_copy.accession_number }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="ticket-notice">
+                Please bring your university student ID card
+                when collecting the book.
+            </div>
+
+            <div class="ticket-actions">
+
+                <button class="btn btn-primary"
+                        onclick="window.print()">
+                    Print / Save Pass
+                </button>
+
+                <a href="{{ url_for('student.dashboard') }}"
+                   class="btn btn-outline">
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

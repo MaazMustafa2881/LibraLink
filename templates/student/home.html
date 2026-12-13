@@ -1,0 +1,402 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+LibraLink | Your Digital University Library
+{% endblock %}
+
+{% block content %}
+
+
+<section class="hero">
+
+    <div class="container hero-grid">
+
+        <div class="hero-content">
+
+            <span class="tag">
+                THE FUTURE OF UNIVERSITY LIBRARIES
+            </span>
+
+            <h1>
+                Your next chapter
+                <em>starts here.</em>
+            </h1>
+
+            <p>
+                Discover a world of knowledge. Explore our collection,
+                reserve your favourite books and collect them at
+                your convenience.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="{{ url_for('student.catalogue') }}"
+                   class="btn btn-gold">
+
+                    Explore Collection →
+
+                </a>
+
+                <a href="#how-it-works"
+                   class="btn btn-light">
+
+                    How It Works
+
+                </a>
+
+            </div>
+
+            <div class="hero-note">
+
+                Made for students. Designed for convenience.
+
+            </div>
+
+        </div>
+
+
+        <div class="hero-art">
+
+            <div class="decorative-circle"></div>
+
+            <div class="book-art book-one">
+
+                <small>LIBRALINK EDITION</small>
+
+                <h2>The Art of<br>Learning</h2>
+
+                <span>Knowledge begins here.</span>
+
+            </div>
+
+            <div class="book-art book-two">
+
+                <small>ACADEMIC COLLECTION</small>
+
+                <h2>Explore<br>Knowledge</h2>
+
+                <span>Read. Learn. Grow.</span>
+
+            </div>
+
+            <div class="book-art book-three">
+
+                <small>UNIVERSITY LIBRARY</small>
+
+                <h2>Beyond<br>the Pages</h2>
+
+                <span>Discover more.</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<section class="stats-section">
+
+    <div class="container stats-grid">
+
+        <div class="stat">
+
+            <h2>{{ book_count }}</h2>
+
+            <p>Book Titles</p>
+
+        </div>
+
+        <div class="stat">
+
+            <h2>{{ category_count }}</h2>
+
+            <p>Categories</p>
+
+        </div>
+
+        <div class="stat">
+
+            <h2>{{ available_count }}</h2>
+
+            <p>Available Copies</p>
+
+        </div>
+
+        <div class="stat">
+
+            <h2>24/7</h2>
+
+            <p>Online Access</p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<section class="section container" id="collection">
+
+    <div class="section-heading">
+
+        <span class="eyebrow">
+            DISCOVER SOMETHING NEW
+        </span>
+
+        <h2>Explore Our Collection</h2>
+
+        <p>Knowledge across every academic discipline.</p>
+
+    </div>
+
+
+    <div class="category-grid">
+
+        {% for name, symbol in [
+
+            ("Computer Science", "⌘"),
+
+            ("Electrical Engineering", "⚡"),
+
+            ("Mathematics", "∑"),
+
+            ("Physics", "⚛"),
+
+            ("Business", "▥"),
+
+            ("General Knowledge", "✦")
+
+        ] %}
+
+            <div class="category-card">
+
+                <div class="category-icon">
+                    {{ symbol }}
+                </div>
+
+                <h3>{{ name }}</h3>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="section-heading featured-heading">
+
+        <span class="eyebrow">
+            LIBRARY COLLECTION
+        </span>
+
+        <h2>Featured Books</h2>
+
+    </div>
+
+
+    <div class="book-grid">
+
+        {% for book in books %}
+
+            <article class="book-card">
+
+                <a class="book-cover"
+                   href="{{ url_for('student.book_details',
+                   book_id=book.id) }}">
+
+                    <img
+                        src="{{ url_for('static',
+                        filename='images/books/' ~ book.image) }}"
+
+                        alt="{{ book.title }}"
+
+                        loading="lazy"
+
+                        onerror="this.style.display='none';
+                        this.nextElementSibling.style.display='flex'">
+
+                    <div class="cover-fallback">
+
+                        {{ book.title }}
+
+                    </div>
+
+                </a>
+
+
+                <div class="book-info">
+
+                    <small>{{ book.category.name }}</small>
+
+                    <h3>
+
+                        <a href="{{ url_for('student.book_details',
+                                 book_id=book.id) }}">
+
+                            {{ book.title }}
+
+                        </a>
+
+                    </h3>
+
+                    <p>{{ book.author }}</p>
+
+                    {% set available = book.copies
+                        |selectattr("status", "equalto", "available")
+                        |list|length %}
+
+                    <span class="availability">
+
+                        {{ available }} Available Copies
+
+                    </span>
+
+                    <a href="{{ url_for('student.book_details',
+                             book_id=book.id) }}"
+
+                       class="btn btn-primary"
+
+                       style="display:block; margin-top:15px;">
+
+                        View Details →
+
+                    </a>
+
+                </div>
+
+            </article>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <h3>Our collection is coming soon.</h3>
+
+                <p>
+                    Books will appear here once added to the library.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div style="text-align:center; margin-top:40px;">
+
+        <a href="{{ url_for('student.catalogue') }}"
+           class="btn btn-outline">
+
+            View All Books →
+
+        </a>
+
+    </div>
+
+</section>
+
+
+
+<section class="how-section" id="how-it-works">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <span class="eyebrow">
+                SIMPLE AND CONVENIENT
+            </span>
+
+            <h2>How LibraLink Works</h2>
+
+            <p>Your next book is just a few steps away.</p>
+
+        </div>
+
+
+        <div class="steps-grid">
+
+            {% for number, title, description in [
+
+                ("01", "Explore Books",
+                 "Find the perfect book in our digital catalogue."),
+
+                ("02", "Reserve Online",
+                 "Choose your borrowing dates and pickup time."),
+
+                ("03", "Collect Your Book",
+                 "Visit the library and verify your reservation."),
+
+                ("04", "Read & Return",
+                 "Enjoy your book and return it before the deadline.")
+
+            ] %}
+
+                <div class="step-card">
+
+                    <span class="step-number">
+                        {{ number }}
+                    </span>
+
+                    <h3>{{ title }}</h3>
+
+                    <p>{{ description }}</p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<section class="container section">
+
+    <div class="cta">
+
+        <span class="tag">
+            YOUR JOURNEY STARTS HERE
+        </span>
+
+        <h2>Unlock a world of knowledge.</h2>
+
+        <p>
+            Join LibraLink and make your library experience smarter.
+        </p>
+
+        {% if current_user.is_authenticated %}
+
+            <a href="{{ url_for('student.catalogue') }}"
+               class="btn btn-gold">
+
+                Explore Books
+
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('auth.register') }}"
+               class="btn btn-gold">
+
+                Create Your Account →
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+{% endblock %}

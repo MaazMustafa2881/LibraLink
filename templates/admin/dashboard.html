@@ -1,0 +1,552 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Panel | LibraLink{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/reservation.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            <span>LIBRALINK</span>
+            <h2>Administration</h2>
+        </div>
+
+        <p class="sidebar-label">WORKSPACE</p>
+
+        <a href="#overview">▦ &nbsp; Overview</a>
+        <a href="#books">▤ &nbsp; Manage Books</a>
+        <a href="#reservations">◷ &nbsp; Reservations</a>
+        <a href="#loans">⇄ &nbsp; Issue & Return</a>
+        <a href="#students">♙ &nbsp; Students</a>
+        <a href="{{ url_for('final.analytics') }}">Analytics & Settings</a>
+
+        <p class="sidebar-label">GENERAL</p>
+
+        <a href="{{ url_for('home') }}">
+            ↗ &nbsp; View Website
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('auth.logout') }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button class="sidebar-logout">Logout</button>
+
+        </form>
+
+    </aside>
+
+
+    <div class="admin-main">
+
+        <section id="overview">
+
+            <div class="admin-heading">
+
+                <div>
+                    <span class="eyebrow">LIBRARY MANAGEMENT</span>
+                    <h1>Admin Dashboard</h1>
+                    <p>Manage your university library from one place.</p>
+                </div>
+
+                <a href="{{ url_for('admin.book_form') }}"
+                   class="btn btn-primary">
+                    + Add New Book
+                </a>
+
+            </div>
+
+            <div class="admin-stats">
+
+                {% for label, value, symbol in [
+
+                    ("Book Titles", stats.books, "▤"),
+                    ("Physical Copies", stats.copies, "▦"),
+                    ("Available Inventory", stats.available, "✓"),
+                    ("Students", stats.students, "♙"),
+                    ("Pending Reservations", stats.pending, "◷"),
+                    ("Issued Books", stats.issued, "⇄"),
+                    ("Overdue Books", stats.overdue, "!")
+
+                ] %}
+
+                <div class="admin-stat">
+
+                    <div class="stat-symbol">{{ symbol }}</div>
+                    <h2>{{ value }}</h2>
+                    <p>{{ label }}</p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="admin-card" id="books">
+
+            <div class="dashboard-heading">
+                <h2>Book Inventory</h2>
+
+                <a href="{{ url_for('admin.book_form') }}"
+                   class="btn btn-primary">
+                    + Add Book
+                </a>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="library-table">
+
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Copies</th>
+                            <th>Available</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for book in books %}
+
+                        <tr>
+
+                            <td>
+                                <div class="table-book">
+
+                                    <img src="{{ url_for('static',
+                                         filename='images/books/' ~
+                                         book.image) }}"
+                                         alt="{{ book.title }}">
+
+                                    <div>
+                                        <strong>{{ book.title }}</strong>
+                                        <br>
+                                        <small>{{ book.author }}</small>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <td>{{ book.category.name }}</td>
+                            <td>Rs. {{ book.price }}</td>
+                            <td>{{ book.total_copies }}</td>
+
+                            <td>
+                                {{ book.copies
+                                   |selectattr("status",
+                                   "equalto", "available")
+                                   |list|length }}
+                            </td>
+
+                            <td>
+
+                                {% if book.active %}
+                                <span class="status status-approved">
+                                    Active
+                                </span>
+                                {% else %}
+                                <span class="status status-cancelled">
+                                    Archived
+                                </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="action-group">
+
+                                    <a href="{{ url_for(
+                                             'admin.book_form',
+                                             book_id=book.id) }}"
+                                       class="action-btn edit-btn">
+                                        Edit
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{{ url_for(
+                                          'admin.toggle_book',
+                                          book_id=book.id) }}">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button class="action-btn reject-btn"
+                                                onclick="return confirm('Change book status?')">
+
+                                            {{ "Archive" if book.active
+                                               else "Restore" }}
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="7" class="empty-table">
+                                No books available.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <section class="admin-card" id="reservations">
+
+            <div class="dashboard-heading">
+                <h2>Reservation Requests</h2>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="library-table">
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Book</th>
+                            <th>Reference</th>
+                            <th>Pickup</th>
+                            <th>Return</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for r in reservations %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ r.user.full_name }}</strong>
+                                <br>
+                                <small>{{ r.user.student_id }}</small>
+                            </td>
+
+                            <td>{{ r.book_copy.book.title }}</td>
+
+                            <td>{{ r.reservation_code }}</td>
+
+                            <td>
+                                {{ r.start_date.strftime('%d %b %Y') }}
+                                <br>
+                                <small>{{ r.pickup_slot }}</small>
+                            </td>
+
+                            <td>
+                                {{ r.end_date.strftime('%d %b %Y') }}
+                            </td>
+
+                            <td>
+                                <span class="status status-{{ r.status }}">
+                                    {{ r.status|title }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <div class="action-group">
+
+                                    {% if r.status == "pending" %}
+
+                                        {% set actions = [
+                                            ("reject", "Cancel")
+                                        ] %}
+
+                                    {% elif r.status == "approved" %}
+
+                                        {% set actions = [
+                                            ("issue", "Issue Book"),
+                                            ("reject", "Cancel")
+                                        ] %}
+
+                                    {% else %}
+
+                                        {% set actions = [] %}
+
+                                    {% endif %}
+
+                                    {% for action, label in actions %}
+
+                                    <form method="POST"
+                                          action="{{ url_for(
+                                          'admin.reservation_action',
+                                          reservation_id=r.id,
+                                          action=action) }}">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button class="action-btn
+                                            {{ 'reject-btn' if
+                                            action == 'reject'
+                                            else 'approve-btn' }}">
+
+                                            {{ label }}
+
+                                        </button>
+
+                                    </form>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="7" class="empty-table">
+                                No reservations yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <section class="admin-card" id="loans">
+
+            <div class="dashboard-heading">
+                <h2>Issued Books & Returns</h2>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="library-table">
+
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Book</th>
+                            <th>Copy ID</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Fine</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for loan in loans %}
+
+                        <tr>
+
+                            <td>{{ loan.user.full_name }}</td>
+                            <td>{{ loan.book_copy.book.title }}</td>
+                            <td>{{ loan.book_copy.accession_number }}</td>
+                            <td>{{ loan.due_date.strftime('%d %b %Y') }}</td>
+
+                            <td>
+
+                                {% if loan.returned_at %}
+
+                                <span class="status status-approved">
+                                    Returned
+                                </span>
+
+                                {% elif loan.due_date < today %}
+
+                                <span class="status status-rejected">
+                                    Overdue
+                                </span>
+
+                                {% else %}
+
+                                <span class="status status-issued">
+                                    Issued
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                Rs. {{ loan.fine_amount or 0 }}
+
+                                {% if loan.fine_paid %}
+                                <small>Paid</small>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if not loan.returned_at %}
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                      'admin.return_book',
+                                      loan_id=loan.id) }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button class="action-btn approve-btn">
+                                        Return Book
+                                    </button>
+
+                                </form>
+
+                                {% elif loan.fine_amount > 0
+                                        and not loan.fine_paid %}
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                      'admin.pay_fine',
+                                      loan_id=loan.id) }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button class="action-btn approve-btn">
+                                        Mark Fine Paid
+                                    </button>
+
+                                </form>
+
+                                {% else %}
+
+                                —
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="7" class="empty-table">
+                                No issued books yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <section class="admin-card" id="students">
+
+            <div class="dashboard-heading">
+                <h2>Registered Students</h2>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="library-table">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Student ID</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for student in students %}
+
+                        <tr>
+                            <td>{{ student.full_name }}</td>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.email }}</td>
+                            <td>{{ student.department }}</td>
+                            <td>
+
+                                <span class="status status-approved">
+                                    {{ "Active" if student.active
+                                       else "Inactive" }}
+                                </span>
+
+                            </td>
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty-table">
+                                No registered students.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

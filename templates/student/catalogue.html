@@ -1,0 +1,210 @@
+
+{% extends "base.html" %}
+
+{% block title %}Explore Books | LibraLink{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/catalogue.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="page-banner">
+    <div class="container">
+        <span class="tag">DISCOVER YOUR NEXT BOOK</span>
+        <h1>Explore Our Library</h1>
+        <p>Find the right book for your academic journey.</p>
+    </div>
+</section>
+
+<section class="container catalogue-layout">
+
+    <aside class="filter-panel">
+
+        <h2>Filters</h2>
+
+        <form method="GET"
+              action="{{ url_for('student.catalogue') }}">
+
+            <label>Search Books</label>
+
+            <input type="text"
+                   name="search"
+                   value="{{ search }}"
+                   placeholder="Title, author or ISBN">
+
+            <label>Category</label>
+
+            <select name="category">
+
+                <option value="">All Categories</option>
+
+                {% for category in categories %}
+
+                <option value="{{ category.id }}"
+                    {% if selected_category == category.id %}
+                    selected
+                    {% endif %}>
+
+                    {{ category.name }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label>Availability</label>
+
+            <select name="availability">
+
+                <option value="">All Books</option>
+
+                <option value="available"
+                    {% if availability == "available" %}
+                    selected
+                    {% endif %}>
+                    Available Now
+                </option>
+
+                <option value="unavailable"
+                    {% if availability == "unavailable" %}
+                    selected
+                    {% endif %}>
+                    Currently Unavailable
+                </option>
+
+            </select>
+
+            <label>Sort By</label>
+
+            <select name="sort">
+
+                <option value="title"
+                    {% if sort == "title" %}selected{% endif %}>
+                    Title A-Z
+                </option>
+
+                <option value="newest"
+                    {% if sort == "newest" %}selected{% endif %}>
+                    Newly Added
+                </option>
+
+                <option value="author"
+                    {% if sort == "author" %}selected{% endif %}>
+                    Author Name
+                </option>
+
+            </select>
+
+            <button class="btn btn-primary">
+                Apply Filters
+            </button>
+
+            <a class="btn btn-outline"
+               href="{{ url_for('student.catalogue') }}">
+                Clear Filters
+            </a>
+
+        </form>
+
+    </aside>
+
+    <div class="catalogue-content">
+
+        <div class="results-header">
+
+            <h2>Library Collection</h2>
+
+            <p>{{ books|length }} books found</p>
+
+        </div>
+
+        <div class="catalogue-grid">
+
+            {% for book in books %}
+
+            {% set available = book.copies
+                |selectattr("status", "equalto", "available")
+                |list|length %}
+
+            <article class="book-card">
+
+                <a class="book-cover"
+                   href="{{ url_for('student.book_details',
+                   book_id=book.id) }}">
+
+                    <img
+                        src="{{ url_for('static',
+                        filename='images/books/' ~ book.image) }}"
+                        alt="{{ book.title }}"
+                        loading="lazy"
+                        onerror="this.style.display='none';
+                        this.nextElementSibling.style.display='flex'">
+
+                    <div class="cover-fallback">
+                        {{ book.title }}
+                    </div>
+
+                </a>
+
+                <div class="book-info">
+
+                    <small>{{ book.category.name }}</small>
+
+                    <h3>{{ book.title }}</h3>
+
+                    <p>{{ book.author }}</p>
+
+                    {% if available > 0 %}
+
+                    <span class="stock available">
+                        {{ available }} copies available now
+                    </span>
+
+                    {% else %}
+
+                    <span class="stock unavailable">
+                        Currently unavailable
+                    </span>
+
+                    {% endif %}
+
+                    <a href="{{ url_for('student.book_details',
+                             book_id=book.id) }}"
+                       class="btn btn-primary details-button">
+
+                        View Details →
+
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <h3>No books found</h3>
+                <p>Try changing your search or filters.</p>
+
+                <a href="{{ url_for('student.catalogue') }}"
+                   class="btn btn-primary">
+
+                    View All Books
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

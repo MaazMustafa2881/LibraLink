@@ -1,0 +1,141 @@
+
+{% extends "base.html" %}
+
+{% block title %}Verify Pickup | LibraLink{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/reservation.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/advanced.css') }}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="advanced-banner">
+
+    <div class="container">
+
+        <span class="tag">LIBRARY ADMINISTRATION</span>
+
+        <h1>Verify Book Pickup</h1>
+
+        <p>Verify student reservation references securely.</p>
+
+    </div>
+
+</section>
+
+<section class="container section">
+
+    <div class="advanced-card verification-card">
+
+        <h2>Reservation Verification</h2>
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="field">
+
+                <label>Reservation Reference</label>
+
+                <input type="text"
+                       name="reservation_code"
+                       placeholder="LIB-XXXXXXXXXXXXXXXX"
+                       required>
+
+            </div>
+
+            <button class="btn btn-primary">
+                Verify Reservation
+            </button>
+
+        </form>
+
+        {% if reservation %}
+
+        <div class="verification-result">
+
+            <h2>Reservation Details</h2>
+
+            <div class="ticket-details">
+
+                <div>
+                    <span>Student</span>
+                    <strong>{{ reservation.user.full_name }}</strong>
+                </div>
+
+                <div>
+                    <span>Student ID</span>
+                    <strong>{{ reservation.user.student_id }}</strong>
+                </div>
+
+                <div>
+                    <span>Book</span>
+                    <strong>
+                        {{ reservation.book_copy.book.title }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Status</span>
+                    <strong>{{ reservation.status|title }}</strong>
+                </div>
+
+                <div>
+                    <span>Pickup Date</span>
+                    <strong>{{ reservation.start_date }}</strong>
+                </div>
+
+                <div>
+                    <span>Time Slot</span>
+                    <strong>{{ reservation.pickup_slot }}</strong>
+                </div>
+
+            </div>
+
+            {% if can_issue %}
+
+            <form method="POST"
+                  action="{{ url_for(
+                  'admin.reservation_action',
+                  reservation_id=reservation.id,
+                  action='issue') }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button class="btn btn-primary"
+                        onclick="return confirm('Student identity verified?')">
+
+                    Confirm & Issue Book
+
+                </button>
+
+            </form>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        <div class="advanced-actions">
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="btn btn-outline">
+                Back to Admin Panel
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

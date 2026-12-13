@@ -1,0 +1,228 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reserve Book | LibraLink{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/catalogue.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/reservation.css') }}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="page-banner">
+    <div class="container">
+        <span class="tag">SMART LIBRARY RESERVATION</span>
+        <h1>Reserve Your Book</h1>
+        <p>Choose your borrowing dates and pickup time.</p>
+    </div>
+</section>
+
+<section class="container reservation-layout">
+
+    <aside class="reservation-summary">
+
+        <img src="{{ url_for('static',
+                  filename='images/books/' ~ book.image) }}"
+             alt="{{ book.title }}">
+
+        <span class="eyebrow">{{ book.category.name }}</span>
+
+        <h2>{{ book.title }}</h2>
+
+        <p>{{ book.author }}</p>
+
+        <div class="summary-row">
+            <span>Shelf Location</span>
+            <strong>{{ book.shelf_location }}</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Borrowing Fee</span>
+            <strong>Free</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Maximum Duration</span>
+            <strong>{{ max_days }} days</strong>
+        </div>
+
+    </aside>
+
+    <div class="reservation-form-card">
+
+        <span class="eyebrow">RESERVATION DETAILS</span>
+
+        <h2>Schedule Your Borrowing</h2>
+
+        <form method="POST" id="reservationForm"
+              data-max-days="{{ max_days }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="date-grid">
+
+                <div class="field">
+
+                    <label for="startDate">Pickup Date</label>
+
+                    <input type="date"
+                           id="startDate"
+                           name="start_date"
+                           min="{{ today }}"
+                           required>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="endDate">Return Date</label>
+
+                    <input type="date"
+                           id="endDate"
+                           name="end_date"
+                           min="{{ today }}"
+                           required>
+
+                </div>
+
+            </div>
+
+            <div class="field">
+
+                <label for="pickupSlot">Pickup Time Slot</label>
+
+                <select name="pickup_slot"
+                        id="pickupSlot" required>
+
+                    <option value="">Select pickup time</option>
+
+                    {% for slot in slots %}
+
+                    <option value="{{ slot }}">{{ slot }}</option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="duration-box">
+
+                <span>Borrowing Duration</span>
+
+                <strong id="duration">0 days</strong>
+
+            </div>
+
+            <div id="dateError" class="date-error"></div>
+
+            <div class="policy-box">
+
+                <h3>Library Borrowing Policy</h3>
+
+                <p>✓ Free borrowing for registered students.</p>
+
+                <p>✓ Maximum borrowing period: {{ max_days }} days.</p>
+
+                <p>✓ Library pickup and return on weekdays.</p>
+
+                <p>✓ Collect the book during your selected time slot.</p>
+
+                <p>✓ Eligible reservations are approved automatically.</p>
+
+            </div>
+
+            <button class="btn btn-primary reserve-button"
+                    id="reserveButton" type="submit">
+
+                Confirm Reservation →
+
+            </button>
+
+            <a href="{{ url_for('student.book_details',
+                     book_id=book.id) }}"
+               class="btn btn-outline reserve-button">
+
+                Back to Book
+
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+
+const start = document.getElementById("startDate");
+const end = document.getElementById("endDate");
+
+const duration = document.getElementById("duration");
+const error = document.getElementById("dateError");
+const button = document.getElementById("reserveButton");
+
+const maxDays = Number(
+    document.getElementById("reservationForm").dataset.maxDays
+);
+
+function updateDuration() {
+
+    end.min = start.value || "{{ today }}";
+
+    if (!start.value || !end.value) {
+        duration.textContent = "0 days";
+        error.textContent = "";
+        button.disabled = true;
+        return;
+    }
+
+    const first = new Date(start.value + "T00:00:00Z");
+    const last = new Date(end.value + "T00:00:00Z");
+
+    const days = Math.round(
+        (last - first) / 86400000
+    );
+
+    duration.textContent = Math.max(0, days) + " days";
+
+    let message = "";
+
+    if (days <= 0) {
+        message = "Return date must be after pickup date.";
+    }
+
+    else if (days > maxDays) {
+        message = "Maximum borrowing period is " + maxDays + " days.";
+    }
+
+    else if (
+        [0, 6].includes(first.getUTCDay()) ||
+        [0, 6].includes(last.getUTCDay())
+    ) {
+        message = "Please select weekdays for pickup and return.";
+    }
+
+    error.textContent = message;
+    button.disabled = Boolean(message);
+}
+
+start.addEventListener("change", updateDuration);
+end.addEventListener("change", updateDuration);
+
+updateDuration();
+
+</script>
+
+{% endblock %}

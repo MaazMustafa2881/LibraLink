@@ -1,0 +1,208 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} | LibraLink{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/catalogue.css') }}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="container section">
+
+    <div class="breadcrumb">
+
+        <a href="{{ url_for('home') }}">Home</a>
+        /
+        <a href="{{ url_for('student.catalogue') }}">Books</a>
+        /
+        <span>{{ book.title }}</span>
+
+    </div>
+
+    <div class="book-details-layout">
+
+        <div class="detail-cover">
+
+            <img src="{{ url_for('static',
+                 filename='images/books/' ~ book.image) }}"
+                 alt="{{ book.title }}"
+                 onerror="this.style.display='none';
+                 this.nextElementSibling.style.display='flex'">
+
+            <div class="cover-fallback">
+                {{ book.title }}
+            </div>
+
+        </div>
+
+        <div class="detail-content">
+
+            <span class="eyebrow">{{ book.category.name }}</span>
+
+            <h1>{{ book.title }}</h1>
+
+            <p class="author">By {{ book.author }}</p>
+
+            {% if available_copies > 0 %}
+
+            <span class="stock available">
+                {{ available_copies }} copies in available inventory
+            </span>
+
+            {% else %}
+
+            <span class="stock unavailable">
+                Currently unavailable
+            </span>
+
+            {% endif %}
+
+            <h3>About This Book</h3>
+
+            <p>{{ book.description }}</p>
+
+            <div class="metadata-grid">
+
+                <div>
+                    <small>ISBN</small>
+                    <strong>{{ book.isbn or "Not specified" }}</strong>
+                </div>
+
+                <div>
+                    <small>Edition</small>
+                    <strong>{{ book.edition or "Not specified" }}</strong>
+                </div>
+
+                <div>
+                    <small>Publisher</small>
+                    <strong>{{ book.publisher or "Not specified" }}</strong>
+                </div>
+
+                <div>
+                    <small>Shelf Location</small>
+                    <strong>{{ book.shelf_location }}</strong>
+                </div>
+
+                <div>
+                    <small>Total Copies</small>
+                    <strong>{{ book.total_copies }}</strong>
+                </div>
+
+                <div>
+                    <small>Replacement Cost</small>
+                    <strong>
+                        Rs. {{ "{:,.0f}".format(book.replacement_cost) }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="reservation-box">
+
+                <h3>Borrow This Book</h3>
+                <p>Eligible reservations are approved instantly.</p>
+
+                <p>Free borrowing for registered students.</p>
+
+                <a href="{{ url_for('advanced.availability',
+                         book_id=book.id) }}"
+                   class="btn btn-outline">
+
+                    View Availability Calendar
+
+                </a>
+
+                {% if not current_user.is_authenticated %}
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="btn btn-primary">
+                    Sign In to Reserve
+                </a>
+
+                {% elif current_user.is_admin %}
+
+                <p>
+                    Reservations are available to student accounts.
+                </p>
+
+                {% else %}
+
+                <a href="{{ url_for('student.reserve_book',
+                         book_id=book.id) }}"
+                   class="btn btn-primary">
+
+                    Check Dates & Reserve →
+
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('advanced.join_waitlist',
+                               book_id=book.id) }}">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button class="btn btn-outline">
+                        Join Waiting List
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="container section">
+
+    <div class="section-heading">
+
+        <span class="eyebrow">YOU MAY ALSO LIKE</span>
+
+        <h2>Related Books</h2>
+
+    </div>
+
+    <div class="book-grid">
+
+        {% for related in related_books %}
+
+        <a href="{{ url_for('student.book_details',
+                 book_id=related.id) }}"
+           class="book-card">
+
+            <div class="book-cover">
+
+                <img src="{{ url_for('static',
+                     filename='images/books/' ~ related.image) }}"
+                     alt="{{ related.title }}">
+
+            </div>
+
+            <div class="book-info">
+
+                <h3>{{ related.title }}</h3>
+
+                <p>{{ related.author }}</p>
+
+            </div>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

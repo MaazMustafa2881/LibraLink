@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Library Services | LibraLink{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static',filename='css/reservation.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/final.css') }}">{% endblock %}
+{% block content %}
+<section class="dashboard-banner"><div class="container"><span class="tag">PERSONAL LIBRARY</span><h1>Library Services</h1><p>Extend loans, request new books and discover recommendations.</p></div></section>
+<section class="container dashboard-section">
+{% if reason %}<div class="alert alert-warning">{{ reason }}</div>{% endif %}
+<div class="dashboard-card"><h2>Extend a Borrowed Book</h2><p>One extension per loan, within the total borrowing limit.</p>
+{% for l in loans if not l.returned_at %}<div class="final-line"><div><strong>{{ l.book_copy.book.title }}</strong><p>Due: {{ l.due_date }}</p></div><form method="POST" action="{{ url_for('final.extend',loan_id=l.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="date" name="due_date" min="{{ l.due_date }}" required><button class="btn btn-primary">Extend</button></form></div>{% else %}<p>No active loans.</p>{% endfor %}</div>
+<div class="dashboard-card"><h2>Request a New Book</h2><form method="POST" action="{{ url_for('final.new_request') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="field"><label>Title</label><input name="title" maxlength="200" required></div><div class="field"><label>Author</label><input name="author" maxlength="150"></div><div class="field"><label>Reason</label><input name="reason" maxlength="500"></div><button class="btn btn-primary">Submit Request</button></form>
+{% for r in requests %}<div class="final-line"><strong>{{ r.title }}</strong><span class="status status-{{ r.status }}">{{ r.status|title }}</span><small>{{ r.admin_note or '' }}</small></div>{% endfor %}</div>
+<div class="dashboard-card"><h2>Recommended for You</h2><p>Based on borrowing interests and library popularity.</p><div class="final-books">{% for b in recommendations %}<a class="final-book" href="{{ url_for('student.book_details',book_id=b.id) }}"><img src="{{ url_for('static',filename='images/books/' ~ b.image) }}" alt="{{ b.title }}"><strong>{{ b.title }}</strong><small>{{ b.author }}</small></a>{% else %}<p>No recommendations available.</p>{% endfor %}</div></div>
+</section>{% endblock %}

@@ -1,0 +1,340 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Dashboard | LibraLink{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/reservation.css') }}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-banner">
+
+    <div class="container">
+
+        <span class="tag">YOUR PERSONAL LIBRARY</span>
+
+        <h1>Welcome, {{ current_user.full_name }}</h1>
+
+        <p>Manage your reservations, borrowed books and library activity.</p>
+
+    </div>
+
+</section>
+
+<section class="container dashboard-section">
+
+    <div class="dashboard-stats">
+
+        {% for title, number, symbol in [
+
+            ("Pending Reservations", pending_count, "◷"),
+            ("Approved Reservations", approved_count, "✓"),
+            ("Borrowed Books", borrowed_count, "▤"),
+            ("Overdue Books", overdue_count, "!")
+
+        ] %}
+
+        <div class="dashboard-stat">
+
+            <span class="stat-symbol">{{ symbol }}</span>
+
+            <h2>{{ number }}</h2>
+
+            <p>{{ title }}</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="dashboard-card">
+
+        <div class="dashboard-heading">
+
+            <h2>My Reservations</h2>
+
+            <div>
+
+                <a href="{{ url_for('advanced.my_waitlist') }}"
+                   class="btn btn-outline">
+                    Waiting List
+                </a>
+
+                <a href="{{ url_for('student.catalogue') }}"
+                   class="btn btn-primary">
+                    Explore Books
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="library-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Book</th>
+                        <th>Reference</th>
+                        <th>Pickup Date</th>
+                        <th>Return Date</th>
+                        <th>Time Slot</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for reservation in reservations %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="table-book">
+
+                                <img src="{{ url_for('static',
+                                     filename='images/books/' ~
+                                     reservation.book_copy.book.image) }}"
+                                     alt="Book cover">
+
+                                <strong>
+                                    {{ reservation.book_copy.book.title }}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>{{ reservation.reservation_code }}</td>
+
+                        <td>
+                            {{ reservation.start_date.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            {{ reservation.end_date.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>{{ reservation.pickup_slot }}</td>
+
+                        <td>
+
+                            <span class="status status-{{ reservation.status }}">
+                                {{ reservation.status|title }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if reservation.status == "approved" %}
+
+                            <a href="{{ url_for(
+                                     'advanced.pickup_pass',
+                                     reservation_id=reservation.id) }}"
+
+                               class="btn btn-primary"
+                               style="padding:8px 12px;
+                                      font-size:11px;
+                                      margin-bottom:8px;">
+
+                                QR Pickup Pass
+
+                            </a>
+
+                            {% endif %}
+
+                            {% if reservation.status in
+                                  ["pending", "approved"] %}
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                  'student.cancel_reservation',
+                                  reservation_id=reservation.id) }}">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button class="cancel-button"
+                                        onclick="return confirm('Cancel reservation?')">
+
+                                    Cancel
+
+                                </button>
+
+                            </form>
+
+                            {% else %}
+
+                            —
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="7" class="empty-table">
+                            You have no reservations yet.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-card">
+
+        <div class="dashboard-heading">
+            <h2>Borrowing History</h2>
+            <a class="btn btn-outline" href="{{ url_for('final.student_tools') }}">Extend Loans / Requests</a>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="library-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for loan in loans %}
+
+                    <tr>
+
+                        <td>{{ loan.book_copy.book.title }}</td>
+
+                        <td>
+                            {{ loan.issued_at.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+                            {{ loan.due_date.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+
+                            {% if loan.returned_at %}
+
+                            <span class="status status-approved">
+                                Returned
+                            </span>
+
+                            {% elif loan.due_date < today %}
+
+                            <span class="status status-rejected">
+                                Overdue
+                            </span>
+
+                            {% else %}
+
+                            <span class="status status-issued">
+                                Borrowed
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            Rs. {{ loan.fine_amount or 0 }}
+
+                            {% if loan.fine_paid %}
+                                (Paid)
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="5" class="empty-table">
+                            No borrowing history available.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-card">
+
+        <div class="dashboard-heading">
+            <h2>Recent Notifications</h2>
+        </div>
+
+        {% for notification in notifications %}
+
+        <div class="notification">
+
+            <div class="notification-icon">✦</div>
+
+            <div>
+
+                <strong>{{ notification.title }}</strong>
+
+                <p>{{ notification.message }}</p>
+
+                <small>
+                    {{ notification.created_at.strftime('%d %b %Y') }}
+                </small>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p class="empty-table">No notifications yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

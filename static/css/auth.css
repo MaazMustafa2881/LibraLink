@@ -1,0 +1,331 @@
+
+:root {
+    --primary: #173c35;
+    --primary-light: #24594e;
+    --gold: #d7b478;
+    --background: #f8f7f3;
+    --text: #182723;
+    --muted: #75817d;
+    --border: #dce3de;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+.auth-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+/* Branding panel */
+
+.brand-panel {
+    background:
+        radial-gradient(circle at 90% 10%,
+        #326457 0%, transparent 45%),
+        linear-gradient(145deg, #173c35, #102c27);
+    color: white;
+    padding: 50px 65px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 30px;
+    font-weight: 700;
+    text-decoration: none;
+    color: white;
+}
+
+.brand-content {
+    max-width: 550px;
+}
+
+.brand-tag {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    font-weight: 600;
+}
+
+.brand-content h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(36px, 4.5vw, 65px);
+    line-height: 1.15;
+    font-weight: 400;
+    margin: 25px 0;
+}
+
+.brand-content h1 em {
+    color: var(--gold);
+    display: block;
+}
+
+.brand-content p {
+    color: #c3d5cf;
+    font-size: 17px;
+    line-height: 1.8;
+}
+
+.brand-features {
+    margin-top: 35px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    color: #e2ece8;
+    font-size: 15px;
+}
+
+.brand-footer {
+    font-size: 13px;
+    color: #9bb4ab;
+    letter-spacing: 1px;
+}
+
+/* Form panel */
+
+.form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 45px;
+    background: #ffffff;
+}
+
+.form-wrapper {
+    width: 100%;
+    max-width: 440px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    color: var(--primary-light);
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.form-header {
+    margin-bottom: 28px;
+}
+
+.form-header h2 {
+    font-size: 32px;
+    margin: 12px 0;
+    letter-spacing: -1px;
+}
+
+.form-header p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-control {
+    width: 100%;
+    height: 48px;
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fafcfb;
+    color: var(--text);
+    outline: none;
+    transition: 0.2s;
+}
+
+.form-control:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px #24594e15;
+}
+
+.form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 8px 0 24px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.remember-me input {
+    accent-color: var(--primary);
+}
+
+.btn-primary,
+.btn-secondary {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-primary {
+    border: none;
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-light);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: white;
+    color: var(--primary);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    background: #edf4f0;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 25px 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    height: 1px;
+    background: var(--border);
+    flex: 1;
+}
+
+.security-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 25px;
+}
+
+.field-error {
+    font-size: 12px;
+    color: #b91c1c;
+}
+
+.alert {
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.alert-success {
+    background: #e5f5e9;
+    color: #166534;
+}
+
+.alert-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    color: #854d0e;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+        position: relative;
+        height: auto;
+        min-height: 300px;
+        padding: 35px;
+        gap: 35px;
+    }
+
+    .brand-content h1 {
+        font-size: 38px;
+    }
+
+    .brand-features,
+    .brand-footer {
+        display: none;
+    }
+
+    .form-panel {
+        padding: 40px 25px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .brand-panel {
+        padding: 25px;
+    }
+
+    .brand-content h1 {
+        font-size: 30px;
+    }
+
+    .form-header h2 {
+        font-size: 26px;
+    }
+}
+
+/* LibraLink final UI polish v1 */
+:root { --muted:#596a62; }
+body { -webkit-font-smoothing:antialiased; }
+.brand-panel { overflow-y:auto; }
+.form-panel { background:linear-gradient(145deg,#fff,#f5f8f4); }
+.form-control { font:inherit; border-color:#cbd7cf; }
+.form-control:focus { box-shadow:0 0 0 3px #24594e22; }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #a47e42; outline-offset:3px; }
+.alert { border-left:4px solid currentColor; }
+@media(max-width:480px) { .form-panel {padding:28px 20px;} .form-options {flex-wrap:wrap;gap:12px;} .brand-panel {min-height:0;} }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after {transition:none!important;} }

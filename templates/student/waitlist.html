@@ -1,0 +1,168 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Waiting List | LibraLink{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/reservation.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/advanced.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="advanced-banner">
+
+    <div class="container">
+
+        <span class="tag">PERSONAL LIBRARY</span>
+
+        <h1>My Waiting List</h1>
+
+        <p>Track your requested books and availability alerts.</p>
+
+    </div>
+
+</section>
+
+<section class="container section">
+
+    <div class="advanced-card">
+
+        <div class="dashboard-heading">
+
+            <h2>Waiting List Requests</h2>
+
+            <a href="{{ url_for('student.catalogue') }}"
+               class="btn btn-primary">
+                Explore Books
+            </a>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="library-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Book</th>
+                        <th>Joined</th>
+                        <th>Queue Position</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for entry in entries %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="table-book">
+
+                                <img src="{{ url_for('static',
+                                     filename='images/books/' ~
+                                     entry.book.image) }}"
+                                     alt="Book cover">
+
+                                <strong>{{ entry.book.title }}</strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+                            {{ entry.created_at.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+
+                            {{ positions.get(entry.id, "—") }}
+
+                        </td>
+
+                        <td>
+
+                            <span class="status
+                                {% if entry.status == 'waiting' %}
+                                    status-pending
+                                {% elif entry.status == 'notified' %}
+                                    status-approved
+                                {% else %}
+                                    status-cancelled
+                                {% endif %}">
+
+                                {{ entry.status|title }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if entry.status == "notified" %}
+
+                            <a href="{{ url_for(
+                                     'student.reserve_book',
+                                     book_id=entry.book_id) }}"
+                               class="btn btn-primary">
+                                Reserve
+                            </a>
+
+                            {% endif %}
+
+                            {% if entry.status in
+                                  ["waiting", "notified"] %}
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                  'advanced.leave_waitlist',
+                                  entry_id=entry.id) }}">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button class="cancel-button">
+                                    Leave Queue
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="5" class="empty-table">
+                            Your waiting list is empty.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+
+{% block title %}Book Availability | LibraLink{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/advanced.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="advanced-banner">
+
+    <div class="container">
+
+        <span class="tag">SMART LIBRARY SCHEDULING</span>
+
+        <h1>Book Availability</h1>
+
+        <p>{{ book.title }}</p>
+
+    </div>
+
+</section>
+
+<section class="container section">
+
+    <div class="advanced-card">
+
+        <h2>Availability — Next 30 Days</h2>
+
+        <p class="muted">
+            Check available copies before selecting borrowing dates.
+        </p>
+
+        <div class="calendar-legend">
+
+            <span class="legend-available">● Available</span>
+            <span class="legend-unavailable">● Unavailable</span>
+            <span class="legend-closed">● Library Closed</span>
+
+        </div>
+
+        <div class="availability-grid">
+
+            {% for item in dates %}
+
+            <div class="calendar-day
+                {% if item.closed %}
+                    closed-day
+                {% elif item.available > 0 %}
+                    available-day
+                {% else %}
+                    unavailable-day
+                {% endif %}">
+
+                <small>{{ item.date.strftime('%a') }}</small>
+
+                <h2>{{ item.date.strftime('%d') }}</h2>
+
+                <small>{{ item.date.strftime('%b %Y') }}</small>
+
+                {% if item.closed %}
+
+                    <p>Closed</p>
+
+                {% elif item.available > 0 %}
+
+                    <p>{{ item.available }} available</p>
+
+                {% else %}
+
+                    <p>Unavailable</p>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="calendar-note">
+            Availability is an estimate for individual dates.
+            Your complete borrowing period will be checked
+            when you submit a reservation.
+        </p>
+
+        <div class="advanced-actions">
+
+            {% if current_user.is_authenticated
+                  and not current_user.is_admin %}
+
+            <a href="{{ url_for('student.reserve_book',
+                     book_id=book.id) }}"
+               class="btn btn-primary">
+                Reserve This Book
+            </a>
+
+            <form method="POST"
+                  action="{{ url_for('advanced.join_waitlist',
+                           book_id=book.id) }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button class="btn btn-outline">
+                    Join Waiting List
+                </button>
+
+            </form>
+
+            {% elif not current_user.is_authenticated %}
+
+            <a href="{{ url_for('auth.login') }}"
+               class="btn btn-primary">
+                Sign In
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,54 @@
+
+{% extends "auth/base.html" %}
+
+{% block title %}Create Account | LibraLink{% endblock %}
+
+{% block content %}
+
+<div class="form-header">
+    <span class="eyebrow">JOIN LIBRALINK</span>
+    <h2>Create your account</h2>
+    <p>Start your digital library experience.</p>
+</div>
+
+<form method="POST" class="auth-form">
+
+    {{ form.hidden_tag() }}
+
+    {% for field in [
+        form.full_name,
+        form.student_id,
+        form.email,
+        form.department,
+        form.password,
+        form.confirm_password
+    ] %}
+
+    <div class="form-group">
+
+        {{ field.label }}
+
+        {{ field(class="form-control") }}
+
+        {% for error in field.errors %}
+            <small class="field-error">{{ error }}</small>
+        {% endfor %}
+
+    </div>
+
+    {% endfor %}
+
+    {{ form.submit(class="btn-primary") }}
+
+</form>
+
+<div class="auth-divider">
+    <span>Already have an account?</span>
+</div>
+
+<a href="{{ url_for('auth.login') }}"
+   class="btn-secondary">
+    Sign In
+</a>
+
+{% endblock %}
